@@ -78,12 +78,12 @@ let secs=60,deck=[],cur,got=[],n=0,end=0,tick,ac;
 try{secs=+(localStorage.getItem("len")??60)}catch{}
 const show=id=>{for(const s of["home","ready","play","done"])$(s).hidden=s!==id};
 const bg=c=>document.body.style.setProperty("--bg",c),reset=()=>{document.body.style.background=C[0]};
-let on=Object.keys(D);
-try{const v=JSON.parse(localStorage.getItem("sets")).filter(k=>D[k]);if(v.length)on=v}catch{}
+let on=["Animals"];
+try{const v=JSON.parse(localStorage.getItem("sets")).filter(k=>D[k]);if(v.length===1)on=v}catch{}
 $("sets").innerHTML=Object.keys(D).map(k=>`<button data-k="${k}">${D[k][0][0]} ${k}</button>`).join("");
 const sets=()=>{for(const b of $("sets").children)b.setAttribute("aria-pressed",on.includes(b.dataset.k))};
 $("sets").onclick=e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;
-  const v=on.includes(k)?on.filter(x=>x!==k):[...on,k];if(!v.length)return;on=v;deck=[];sets();
+  on=[k];deck=[];sets();
   try{localStorage.setItem("sets",JSON.stringify(on))}catch{}};
 sets();
 const len=()=>{for(const b of $("len").children)b.setAttribute("aria-pressed",+b.dataset.s===secs)};
