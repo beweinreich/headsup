@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Picture game">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc928">
+<title>Picture forehead game</title>
+<meta name="claude:search" content="A picture guessing game for kids who can't read yet. One player holds the phone to their forehead, the others act out the picture on screen, and bowing the head forward (or tapping the screen) moves to the next picture. Big pictures on bright full-screen colors, with a choice of round length and of picture sets: animals, make-believe, things that go, food, things to do, and everyday things. A charades or forehead guessing game with pictures instead of words.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffc928;--ink:#2b1a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 18px/1.35 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:-6px}
+section{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+[hidden]{display:none!important}
+h1{font-size:clamp(34px,8vmin,52px);line-height:1.05;margin:0}
+p{margin:0;max-width:32em}
+#sets{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:440px}
+#sets button{background:#ffffff80;border-radius:99px;min-height:44px;padding:0 14px;font-size:16px}
+#sets [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+.go{background:var(--ink);color:#fff;border-radius:99px;padding:12px 44px;font-size:26px}
+.len{display:flex;gap:8px}
+.len button{background:#ffffff80;border-radius:99px;min-height:46px;padding:0 18px}
+.len [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+.pic{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;line-height:1.15;font-weight:400}
+#home .pic{font-size:min(24vmin,150px)}
+#play{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);gap:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+#top{width:100%;display:flex;justify-content:space-between;align-items:center;padding:6px 16px;font-size:22px}
+#quit{background:none;min-height:44px;padding:0 8px;font-size:17px}
+#card{font-size:min(74vw,60dvh)}
+#name{font-size:18px;line-height:1.2}
+#hint{font-size:16px;min-height:22px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.on{animation:fl .35s ease-out}@keyframes fl{from{opacity:.95}}
+#count{font-size:min(50vmin,260px);font-weight:800;line-height:1}
+#list{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;font-size:46px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.6)}}}
+</style></head><body>
+<section id="home">
+  <div class="pic" aria-hidden="true">🦁</div>
+  <h1>Picture forehead game</h1>
+  <p>Hold the phone on your forehead, picture facing out. Everyone else acts and makes the noises. Guessed it? Bow your head forward for the next picture.</p>
+  <div id="sets" role="group" aria-label="Pictures to play with"></div>
+  <div class="len" id="len" role="group" aria-label="Round length"><button data-s="60">1 min</button><button data-s="120">2 min</button><button data-s="0">No timer</button></div>
+  <button class="go" id="start">Play</button>
+  <p id="note" hidden>Bowing isn't on, so tap the screen for the next picture. To turn it on, reload the page, tap Play and allow motion.</p>
+</section>
+<section id="ready" hidden><p>Phone on your forehead!</p><div id="count">3</div></section>
+<section id="play" hidden>
+  <div id="top"><span id="score"></span><span id="time"></span><button id="quit" aria-label="End round">✕</button></div>
+  <div><div class="pic" id="card" role="img"></div><div id="name"></div><div id="hint"></div></div>
+</section>
+<div id="flash"></div>
+<section id="done" hidden>
+  <h1 id="total"></h1><div class="pic" id="list"></div>
+  <button class="go" id="again">Play again</button>
+</section>
+<script>{
+const D={
+"Animals":"🐶 Dog,🐱 Cat,🐮 Cow,🐷 Pig,🐴 Horse,🐑 Sheep,🐔 Chicken,🦆 Duck,🐰 Bunny,🐭 Mouse,🦁 Lion,🐯 Tiger,🐘 Elephant,🦒 Giraffe,🦓 Zebra,🐵 Monkey,🦍 Gorilla,🐻 Bear,🐼 Panda,🐨 Koala,🦘 Kangaroo,🐸 Frog,🐍 Snake,🐢 Turtle,🐊 Crocodile,🦖 T. rex,🐟 Fish,🦈 Shark,🐳 Whale,🐬 Dolphin,🐙 Octopus,🦀 Crab,🐧 Penguin,🦉 Owl,🦅 Eagle,🦜 Parrot,🦩 Flamingo,🐝 Bee,🦋 Butterfly,🐌 Snail,🕷️ Spider,🐞 Ladybug,🦊 Fox,🐺 Wolf,🐿️ Squirrel,🦔 Hedgehog,🐪 Camel,🦛 Hippo,🦏 Rhino,🦇 Bat",
+"Make-believe":"🧜‍♀️ Mermaid,👸 Princess,🤴 Prince,🧚 Fairy,🧞 Genie,🧙 Wizard,🦸 Superhero,🐉 Dragon,🦄 Unicorn,🤖 Robot,👻 Ghost,👽 Alien,🏰 Castle,👑 Crown,⛄ Snowman,🤡 Clown,🧛 Vampire,🧸 Teddy bear",
+"Things that go":"🚒 Fire truck,🚓 Police car,🚑 Ambulance,🚜 Tractor,🚌 Bus,🚂 Train,✈️ Airplane,🚁 Helicopter,🚀 Rocket,⛵ Sailboat,🚗 Car,🏎️ Race car,🚲 Bike,🛴 Scooter,🏍️ Motorcycle,🛸 Flying saucer",
+"Food":"🍕 Pizza,🍦 Ice cream,🍌 Banana,🍎 Apple,🍉 Watermelon,🍓 Strawberry,🍪 Cookie,🎂 Birthday cake,🍩 Donut,🥕 Carrot,🌽 Corn,🥞 Pancakes,🍔 Hamburger,🌭 Hot dog,🍿 Popcorn,🍝 Spaghetti,🍋 Lemon,🥚 Egg",
+"Things to do":"🏊 Swimming,⛷️ Skiing,💃 Dancing,🏀 Basketball,⚽ Soccer,⚾ Baseball,🎣 Fishing,🎤 Singing,🎨 Painting,🥁 Drums,🎸 Guitar,🎹 Piano,😴 Sleeping,😂 Laughing,😭 Crying,🤧 Sneezing,🛁 Taking a bath,🎳 Bowling",
+"Everyday things":"☂️ Umbrella,🌈 Rainbow,☀️ Sun,🌙 Moon,🎈 Balloon,🎁 Present,📞 Telephone,⏰ Alarm clock,🔨 Hammer,✂️ Scissors,🧦 Socks,👟 Shoe,👓 Glasses,🎩 Hat,🔑 Key,🚽 Toilet,🎃 Pumpkin,🌵 Cactus"
+};
+for(const k in D)D[k]=D[k].split(",").map(s=>[s.slice(0,s.indexOf(" ")),s.slice(s.indexOf(" ")+1)]);
+const C=["#ffc928","#7fd4f5","#ffa07a","#b9e36b","#f7a8d0","#c9b3ff"];
+const $=i=>document.getElementById(i);
+let secs=60,deck=[],cur,got=[],n=0,end=0,tick,ac;
+try{secs=+(localStorage.getItem("len")??60)}catch{}
+const show=id=>{for(const s of["home","ready","play","done"])$(s).hidden=s!==id};
+const bg=c=>document.body.style.setProperty("--bg",c),reset=()=>{document.body.style.background=C[0]};
+let on=Object.keys(D);
+try{const v=JSON.parse(localStorage.getItem("sets")).filter(k=>D[k]);if(v.length)on=v}catch{}
+$("sets").innerHTML=Object.keys(D).map(k=>`<button data-k="${k}">${D[k][0][0]} ${k}</button>`).join("");
+const sets=()=>{for(const b of $("sets").children)b.setAttribute("aria-pressed",on.includes(b.dataset.k))};
+$("sets").onclick=e=>{const k=e.target.closest("button")?.dataset.k;if(!k)return;
+  const v=on.includes(k)?on.filter(x=>x!==k):[...on,k];if(!v.length)return;on=v;deck=[];sets();
+  try{localStorage.setItem("sets",JSON.stringify(on))}catch{}};
+sets();
+const len=()=>{for(const b of $("len").children)b.setAttribute("aria-pressed",+b.dataset.s===secs)};
+const beep=(...f)=>{try{ac??=new AudioContext();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=h;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}};
+// a bright two-note bell: each note is a few overtones that fade at different speeds
+const ding=()=>{try{ac??=new AudioContext();if(ac.state!=="running")ac.resume();
+  [[1047,0],[1568,.13]].forEach(([h,d])=>[[1,.4,1],[2,.16,.6],[3.01,.09,.35],[5.4,.04,.15]].forEach(([m,v,len])=>{
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=h*m;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.05)}))}catch{}};
+const next=()=>{
+  if(!deck.length)deck=on.flatMap(k=>D[k]).map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+  cur=deck.pop();const c=$("card");c.textContent=cur[0];c.setAttribute("aria-label",cur[1]);$("name").textContent=cur[1];
+  c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+  document.body.style.background=C[n++%C.length];$("score").textContent="⭐ "+got.length;
+};
+const finish=()=>{clearInterval(tick);beep(523,659,784,1047);reset();
+  $("total").textContent=got.length?`You got ${got.length}!`:"Good try!";$("list").textContent=got.join(" ");show("done");try{wl?.release()}catch{}wl=null};
+const clock=()=>{if(!secs){$("time").textContent="";return}const l=Math.max(0,Math.ceil((end-Date.now())/1000));$("time").textContent=Math.floor(l/60)+":"+String(l%60).padStart(2,"0");if(!l)finish()};
+let tilt=false,low=true,last=0,wl=null,perms=null,pst="",asked=false,busy=false;
+const lock=async()=>{try{wl=await navigator.wakeLock.request("screen")}catch{}};
+const advance=()=>{const t=Date.now();if($("play").hidden||t-last<700)return;last=t;got.push(cur[0]);
+  try{navigator.vibrate?.(250)}catch{}
+  ding();const f=$("flash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on");next()};
+// up = 1 when the screen faces the ceiling, 0 when upright, -1 when it faces the floor
+addEventListener("deviceorientation",e=>{if(e.beta==null||e.gamma==null)return;tilt=true;$("note").hidden=true;
+  const d=Math.PI/180,up=Math.cos(e.beta*d)*Math.cos(e.gamma*d);
+  if(up>-.25)low=false;else if(up<-.5&&!low){low=true;advance()}});
+const noTilt=()=>{if(!tilt)$("note").hidden=false};
+(async()=>{try{perms=await window.claude?.use?.("permissions");if(perms){pst=await perms.state("motion");if(pst==="unavailable"||pst==="denied")noTilt()}}catch{}})();
+const play=async()=>{if(busy)return;busy=true;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+  try{ac??=new AudioContext();ac.resume()}catch{}
+  try{if(!tilt){
+    if(perms&&!asked&&!["granted","denied","unavailable"].includes(pst)){asked=true;await perms.request(["motion"]);pst=await perms.state("motion")}
+    if(pst!=="unavailable"&&pst!=="denied")await Promise.all([window.DeviceMotionEvent,window.DeviceOrientationEvent].map(E=>E?.requestPermission?.()))
+  }}catch{}
+  busy=false;begin();setTimeout(noTilt,2000)};
+const begin=()=>{clearInterval(tick);got=[];let k=3;$("count").textContent=k;show("ready");beep(440);
+  tick=setInterval(()=>{if(--k){$("count").textContent=k;beep(440);return}
+    clearInterval(tick);beep(880);show("play");$("quit").hidden=!!secs;$("hint").textContent=tilt?"":"Tap the screen for the next picture";low=true;last=Date.now();next();lock();end=Date.now()+secs*1000;clock();if(secs)tick=setInterval(clock,250)},900)};
+$("len").onclick=e=>{const b=e.target.closest("button");if(!b)return;secs=+b.dataset.s;len();try{localStorage.setItem("len",secs)}catch{}};
+$("start").onclick=play;$("again").onclick=()=>show("home");$("quit").onclick=finish;
+$("play").onclick=e=>{if(!tilt&&!e.target.closest("#quit"))advance()};
+len();
+}</script></body></html>
