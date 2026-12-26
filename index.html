@@ -34,6 +34,7 @@ p{margin:0;max-width:32em}
 #quit{background:none;min-height:44px;padding:0 8px;font-size:17px}
 #card{font-size:min(74vw,60dvh)}
 #name{font-size:18px;line-height:1.2}
+#quiet{font-size:16px}
 #hint{font-size:16px;min-height:22px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 .on{animation:fl .35s ease-out}@keyframes fl{from{opacity:.95}}
@@ -48,6 +49,7 @@ p{margin:0;max-width:32em}
   <div id="sets" role="group" aria-label="Pictures to play with"></div>
   <div class="len" id="len" role="group" aria-label="Round length"><button data-s="60">1 min</button><button data-s="120">2 min</button><button data-s="0">No timer</button></div>
   <button class="go" id="start">Play</button>
+  <p id="quiet">🔔 Turn off silent mode and turn up the volume to hear the ding.</p>
   <p id="note" hidden>Bowing isn't on, so tap the screen for the next picture. To turn it on, reload the page, tap Play and allow motion.</p>
 </section>
 <section id="ready" hidden><p>Phone on your forehead!</p><div id="count">3</div></section>
